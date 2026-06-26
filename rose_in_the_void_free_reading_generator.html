@@ -1,0 +1,212 @@
+
+<h2 class="sr-only">Rose In The Void — free name numerology mini-reading generator</h2>
+
+<style>
+  .ritv * { box-sizing: border-box; }
+  .ritv { font-family: var(--font-sans); color: var(--text-primary); padding: 1rem 0; }
+  .ritv-brand { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .ritv-h { font-family: var(--font-voice); font-size: 22px; font-weight: 500; margin: 0 0 0.25rem; }
+  .ritv-sub { font-size: 14px; color: var(--text-secondary); margin: 0 0 1.5rem; }
+  .ritv-form { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .ritv-row { margin-bottom: 1rem; }
+  .ritv-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 6px; }
+  .ritv-input { width: 100%; font-size: 15px; }
+  .ritv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  .ritv-btn { width: 100%; padding: 0.65rem; font-size: 15px; font-weight: 500; cursor: pointer; background: var(--surface-2); border: 0.5px solid var(--border-strong); border-radius: var(--radius); color: var(--text-primary); transition: background 0.15s; }
+  .ritv-btn:hover { background: var(--surface-1); }
+  .ritv-btn:disabled { opacity: 0.5; cursor: default; }
+  .ritv-loading { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 14px; }
+  .ritv-result { background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .ritv-result-name { font-family: var(--font-voice); font-size: 18px; font-weight: 500; margin: 0 0 0.25rem; }
+  .ritv-result-sub { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin: 0 0 1.25rem; }
+  .ritv-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .ritv-num-card { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem; text-align: center; }
+  .ritv-num-val { font-family: var(--font-voice); font-size: 28px; font-weight: 500; color: var(--text-accent); line-height: 1; margin-bottom: 4px; }
+  .ritv-num-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .ritv-divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+  .ritv-reading { font-size: 15px; line-height: 1.75; color: var(--text-primary); white-space: pre-wrap; }
+  .ritv-upsell { margin-top: 1.25rem; background: var(--bg-pro); border: 0.5px solid var(--border-pro); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  .ritv-upsell-title { font-size: 14px; font-weight: 500; color: var(--text-pro); margin: 0 0 4px; }
+  .ritv-upsell-body { font-size: 13px; color: var(--text-secondary); margin: 0 0 0.75rem; line-height: 1.5; }
+  .ritv-upsell-btn { font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-pro); background: none; border: 0.5px solid var(--border-pro); border-radius: var(--radius); padding: 6px 14px; }
+  .ritv-upsell-btn:hover { background: var(--bg-pro); }
+  .ritv-error { background: var(--bg-danger); border: 0.5px solid var(--border-danger); border-radius: var(--radius); padding: 0.75rem 1rem; font-size: 14px; color: var(--text-danger); margin-top: 0.75rem; }
+  .ritv-master { color: var(--text-pro); font-weight: 500; }
+</style>
+
+<div class="ritv">
+  <div class="ritv-brand">Rose In The Void</div>
+  <h1 class="ritv-h">Your free name numerology reading</h1>
+  <p class="ritv-sub">Enter your full birth name and date of birth. Your numbers are calculated instantly.</p>
+
+  <div class="ritv-form">
+    <div class="ritv-row">
+      <label class="ritv-label" for="birthname">Full birth name (as on birth certificate)</label>
+      <input class="ritv-input" id="birthname" type="text" placeholder="e.g. Sarah Jane Miller" />
+    </div>
+    <div class="ritv-grid">
+      <div>
+        <label class="ritv-label" for="bmonth">Month</label>
+        <input class="ritv-input" id="bmonth" type="number" min="1" max="12" placeholder="MM" />
+      </div>
+      <div>
+        <label class="ritv-label" for="bday">Day</label>
+        <input class="ritv-input" id="bday" type="number" min="1" max="31" placeholder="DD" />
+      </div>
+    </div>
+    <div class="ritv-row">
+      <label class="ritv-label" for="byear">Year of birth</label>
+      <input class="ritv-input" id="byear" type="number" min="1920" max="2010" placeholder="YYYY" />
+    </div>
+    <button class="ritv-btn" id="gen-btn" onclick="generateReading()">Decode my name ↗</button>
+    <div id="ritv-error" style="display:none" class="ritv-error"></div>
+  </div>
+
+  <div id="ritv-loading" style="display:none" class="ritv-loading">
+    <i class="ti ti-sparkles" aria-hidden="true" style="font-size:20px; margin-bottom:8px; display:block; color:var(--text-muted)"></i>
+    Reading your numbers…
+  </div>
+
+  <div id="ritv-result" style="display:none" class="ritv-result">
+    <div class="ritv-result-name" id="res-name"></div>
+    <div class="ritv-result-sub">Name numerology mini-reading · Rose In The Void</div>
+    <div class="ritv-numbers">
+      <div class="ritv-num-card">
+        <div class="ritv-num-val" id="res-expr"></div>
+        <div class="ritv-num-lbl">Expression</div>
+      </div>
+      <div class="ritv-num-card">
+        <div class="ritv-num-val" id="res-soul"></div>
+        <div class="ritv-num-lbl">Soul Urge</div>
+      </div>
+      <div class="ritv-num-card">
+        <div class="ritv-num-val" id="res-lp"></div>
+        <div class="ritv-num-lbl">Life Path</div>
+      </div>
+    </div>
+    <div class="ritv-divider"></div>
+    <div class="ritv-reading" id="res-reading"></div>
+    <div class="ritv-upsell">
+      <div class="ritv-upsell-title">Want the full soul blueprint?</div>
+      <div class="ritv-upsell-body">Your mini-reading reveals three numbers. The full report covers every layer — Personality, Karmic Lessons, Master Numbers, and how your chart works as a complete system.</div>
+      <button class="ritv-upsell-btn" onclick="openLink('https://payhip.com/RoseInTheVoid')">See the full report ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PYTHAGOREAN = {
+  A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,
+  J:1,K:11,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,
+  S:1,T:2,U:3,V:22,W:5,X:6,Y:7,Z:8
+};
+const VOWELS = new Set(['A','E','I','O','U']);
+const MASTERS = new Set([11,22,33]);
+
+function reduce(n) {
+  while (n > 9 && !MASTERS.has(n)) {
+    n = String(n).split('').reduce((a,d)=>a+parseInt(d),0);
+  }
+  return n;
+}
+
+function calcExpression(name) {
+  const letters = name.toUpperCase().replace(/[^A-Z]/g,'').split('');
+  const sum = letters.reduce((a,l)=>a+(PYTHAGOREAN[l]||0),0);
+  return reduce(sum);
+}
+
+function calcSoulUrge(name) {
+  const letters = name.toUpperCase().replace(/[^A-Z]/g,'').split('');
+  const sum = letters.filter(l=>VOWELS.has(l)).reduce((a,l)=>a+(PYTHAGOREAN[l]||0),0);
+  return reduce(sum);
+}
+
+function calcLifePath(m,d,y) {
+  const reduceNum = n => {
+    let s = String(n).split('').reduce((a,c)=>a+parseInt(c),0);
+    return (s>9 && !MASTERS.has(s)) ? reduceNum(s) : s;
+  };
+  const rm = reduceNum(m), rd = reduceNum(d), ry = reduceNum(y);
+  return reduce(rm+rd+ry);
+}
+
+function isMaster(n) { return MASTERS.has(n); }
+
+async function generateReading() {
+  const name = document.getElementById('birthname').value.trim();
+  const m = parseInt(document.getElementById('bmonth').value);
+  const d = parseInt(document.getElementById('bday').value);
+  const y = parseInt(document.getElementById('byear').value);
+  const errEl = document.getElementById('ritv-error');
+  errEl.style.display = 'none';
+
+  if (!name || !m || !d || !y || m<1||m>12||d<1||d>31||y<1900||y>2010) {
+    errEl.textContent = 'Please enter a full birth name and valid date of birth.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const expr = calcExpression(name);
+  const soul = calcSoulUrge(name);
+  const lp = calcLifePath(m,d,y);
+
+  document.getElementById('gen-btn').disabled = true;
+  document.getElementById('ritv-result').style.display = 'none';
+  document.getElementById('ritv-loading').style.display = 'block';
+
+  const firstName = name.split(' ')[0];
+  const masterNote = [expr,soul,lp].filter(isMaster).length > 0
+    ? `Note: ${[expr,soul,lp].filter(isMaster).map(n=>`${n} is a Master Number — never reduce it, it carries amplified spiritual frequency`).join('; ')}. `
+    : '';
+
+  const prompt = `You are Deanna, the creator of Rose In The Void, a spiritual numerology brand. You write in a direct teacher voice — clear, grounded, no fluff, warm but not flowery. Short declarative sentences. You use "like" as a cadence marker naturally. No em dashes.
+
+Write a personalized 3-section name numerology mini-reading for ${firstName} with these numbers:
+- Expression Number: ${expr}${isMaster(expr)?' (Master Number)':''}
+- Soul Urge Number: ${soul}${isMaster(soul)?' (Master Number)':''}
+- Life Path Number: ${lp}${isMaster(lp)?' (Master Number)':''}
+
+${masterNote}
+
+Format exactly like this — use these exact section headers, one blank line between sections:
+
+EXPRESSION NUMBER ${expr} — [archetype name in 2-3 words]
+[3-4 sentences. What this number means. What they're here to do. One real consequence of not living in alignment with it.]
+
+SOUL URGE NUMBER ${soul} — [archetype name in 2-3 words]
+[3-4 sentences. What the heart truly wants under this number. How it shows up when suppressed. One specific pattern people with this number repeat.]
+
+LIFE PATH NUMBER ${lp} — [archetype name in 2-3 words]
+[3-4 sentences. The terrain this soul chose. The lesson. What alignment looks like vs. resistance.]
+
+Write only the reading. No greeting, no sign-off, no extra text.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || '';
+
+    document.getElementById('ritv-loading').style.display = 'none';
+    document.getElementById('ritv-result').style.display = 'block';
+    document.getElementById('res-name').textContent = name;
+    document.getElementById('res-expr').innerHTML = isMaster(expr) ? `<span class="ritv-master">${expr}</span>` : expr;
+    document.getElementById('res-soul').innerHTML = isMaster(soul) ? `<span class="ritv-master">${soul}</span>` : soul;
+    document.getElementById('res-lp').innerHTML = isMaster(lp) ? `<span class="ritv-master">${lp}</span>` : lp;
+    document.getElementById('res-reading').textContent = text;
+  } catch(e) {
+    document.getElementById('ritv-loading').style.display = 'none';
+    errEl.textContent = 'Something went wrong generating the reading. Please try again.';
+    errEl.style.display = 'block';
+  }
+  document.getElementById('gen-btn').disabled = false;
+}
+</script>
